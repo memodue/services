@@ -1,0 +1,46 @@
+# Combined Memodue devnet service. One 0.5c-512mb (legacy "Starter") web
+# service with a 1 GB disk. Deploys from the live branch. This file does not
+# create a Render service by itself. Apply it after a merge and
+# a promote. Slack and auto-reveal stay off in this Blueprint.
+#
+# Plan ID 0.5c-512mb is the current Blueprint id for the former "starter"
+# plan (Render compute-plans docs, checked 6 Dec 2026). About US$7 / month.
+# A persistent disk cannot do zero-downtime deploys; see docs/render-deploy.md.
+services:
+  - type: web
+    name: memodue-services
+    runtime: node
+    plan: 0.5c-512mb
+    region: singapore
+    branch: live
+    autoDeployTrigger: commit
+    buildCommand: bash packages/server/scripts/render-build.sh
+    startCommand: node packages/server/src/server.mjs
+    healthCheckPath: /healthz
+    disk:
+      name: memodue-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MEMODUE_NETWORK
+        value: devnet
+      - key: BIDBOX_DIR
+        value: /var/data/bidbox
+      - key: MEMODUE_LINK_DIR
+        value: /var/data/slack-dm-links
+      - key: MEMODUE_STORAGE
+        value: disk
+      - key: SLACK_ENABLED
+        value: "false"
+      - key: AUTO_REVEAL
+        value: "false"
+      # Paths only. Upload the keypair files in the Render dashboard as secret
+      # files. The env var must hold the path, never the key material.
+      - key: MEMODUE_KEYPAIR
+        value: /etc/secrets/memodue-keypair.json
+      - key: MEMODUE_READER_KEYPAIR
+        value: /etc/secrets/memodue-reader-keypair.json

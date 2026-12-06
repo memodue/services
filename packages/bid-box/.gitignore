@@ -1,0 +1,5 @@
+vendor/
+data/
+*.link
+.env
+.env.*

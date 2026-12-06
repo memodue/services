@@ -1,0 +1,15 @@
+{
+  "name": "@memodue-services/server",
+  "version": "0.1.0-devnet",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Single devnet HTTP service: Slack slash command, bid-box overview, optional auto-reveal. Not mainnet. Not deployed from this change.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node src/server.mjs"
+  }
+}

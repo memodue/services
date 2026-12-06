@@ -1,0 +1,16 @@
+{
+  "name": "@memodue-services/slack-slash-command",
+  "version": "0.1.0-devnet",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Devnet Slack slash command that seals a MemoDue note and DMs the link. Not mainnet. Not deployed from this package alone.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "fetch-tools": "bash scripts/fetch-memodue-tools.sh",
+    "test": "node --test test/*.test.mjs",
+    "start": "node src/server.mjs"
+  }
+}

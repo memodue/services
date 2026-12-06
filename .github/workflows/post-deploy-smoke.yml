@@ -1,0 +1,85 @@
+name: Post-deploy smoke
+
+# After live moves, wait for Render to serve that exact commit, then run the
+# live checks against the service URL. Read-only: GET requests plus one empty
+# POST that must be refused. No secrets.
+#
+# Needs a repository variable (Settings > Secrets and variables > Actions >
+# Variables), not a secret:
+#   SERVICE_URL            e.g. https://memodue-services.onrender.com
+# Optional variables, for when Slack or auto-reveal are switched on later:
+#   EXPECT_SLACK_ENABLED   "true" or "false" (default false)
+#   EXPECT_AUTO_REVEAL     "true" or "false" (default false)
+# While SERVICE_URL is unset the job skips with a notice.
+#
+# The schedule triggers only run from the default branch (main). Cost: about 1
+# Actions minute per run, 4 runs a day, roughly 120 to 150 minutes a month. On
+# a private repo that comes out of the 2,000 free Linux minutes.
+on:
+  push:
+    branches: [live]
+  workflow_dispatch:
+    inputs:
+      wait_minutes:
+        description: Minutes to wait for Render to serve the live commit
+        default: "15"
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: post-deploy-smoke-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Live smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SERVICE_URL: ${{ vars.SERVICE_URL }}
+    steps:
+      - name: Skip when SERVICE_URL is not set
+        if: env.SERVICE_URL == ''
+        run: echo "::notice::SERVICE_URL repository variable is not set, so there is nothing to check. Set it once the Render service exists."
+      - uses: actions/checkout@v7
+        if: env.SERVICE_URL != ''
+      - uses: actions/setup-node@v7
+        if: env.SERVICE_URL != ''
+        with:
+          node-version: "22"
+      - name: Work out which commit should be serving
+        if: env.SERVICE_URL != ''
+        id: expect
+        env:
+          EVENT: ${{ github.event_name }}
+          PUSH_SHA: ${{ github.sha }}
+          INPUT_WAIT: ${{ inputs.wait_minutes }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "push" ]; then
+            sha="$PUSH_SHA"; wait="15"
+          else
+            # Scheduled and manual runs: whatever live points at now.
+            sha="$(git ls-remote origin refs/heads/live | cut -f1)"
+            if [ "$EVENT" = "schedule" ]; then wait="3"; else wait="${INPUT_WAIT:-15}"; fi
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "wait=$wait" >> "$GITHUB_OUTPUT"
+          echo "live is at $sha; waiting up to $wait min for Render to serve it"
+      # scripts/smoke.mjs validates that SERVICE_URL is https, logs the host
+      # and error code on each failed poll, and exits within about a minute
+      # on ENOTFOUND (a typo) instead of waiting the full WAIT_MINUTES.
+      - name: Wait for the deploy, then run the live checks
+        if: env.SERVICE_URL != ''
+        env:
+          EXPECT_COMMIT: ${{ steps.expect.outputs.sha }}
+          WAIT_MINUTES: ${{ steps.expect.outputs.wait }}
+          # A build from before the health body exposed the commit (or a
+          # rollback to one) warns instead of failing.
+          ALLOW_MISSING_COMMIT: "true"
+          EXPECT_SLACK_ENABLED: ${{ vars.EXPECT_SLACK_ENABLED || 'false' }}
+          EXPECT_AUTO_REVEAL: ${{ vars.EXPECT_AUTO_REVEAL || 'false' }}
+        run: node scripts/smoke.mjs "$SERVICE_URL"

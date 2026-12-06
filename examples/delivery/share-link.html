@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!--
+  Example, not a service.
+
+  Website demo of user-initiated MemoDue link sharing (copy, mailto:,
+  Web Share, Telegram, WhatsApp, Slack/Discord paste).
+
+  Open this file locally or serve it over HTTPS. It never posts the link
+  to a server. Do not add analytics, error reporting, or a backend that
+  receives the link or location.hash.
+
+  Companion doc: docs/delivery-guidance-web.md
+  Devnet site: https://devnet.memodue.com/
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Example: share a MemoDue link (not a service)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 1.5rem auto; padding: 0 1rem; line-height: 1.45; }
+      label, button, a.share { display: block; margin: 0.5rem 0; }
+      input, textarea { width: 100%; box-sizing: border-box; }
+      .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+      .row > * { margin: 0; }
+      .notice { background: #fff6d6; padding: 0.75rem 1rem; }
+      .status { min-height: 1.25rem; color: #333; }
+    </style>
+  </head>
+  <body>
+    <p><strong>Example, not a service.</strong> MemoDue does not send notes to anyone; these controls only help you share a link you already have.</p>
+    <p class="notice">The <code>#k=</code> fragment is the decryption key. Never send this URL to a server, logger, or analytics tool. If you put the link inside another URL, encode it so <code>#</code> becomes <code>%23</code>.</p>
+
+    <label for="link">Your MemoDue link</label>
+    <textarea id="link" rows="3" autocomplete="off" spellcheck="false" placeholder="https://devnet.memodue.com/?account=…#k=…&g=…"></textarea>
+
+    <div class="row">
+      <button type="button" id="copy">Copy link</button>
+      <button type="button" id="webshare">Share…</button>
+      <a class="share" id="mailto" href="#">Email this link</a>
+      <a class="share" id="telegram" href="#" rel="noopener noreferrer">Share in Telegram</a>
+      <a class="share" id="whatsapp" href="#" rel="noopener noreferrer">Share in WhatsApp</a>
+    </div>
+
+    <p>Slack and Discord have no official documented share URL that prefills a DM the way Telegram and WhatsApp do. Copy the link, then paste it into a private DM. Do not post it in a public channel.</p>
+    <p class="status" id="status" aria-live="polite"></p>
+
+    <script>
+      // Example only. Keep the link in page memory; never fetch() or console.log it.
+      const linkEl = document.getElementById("link");
+      const status = document.getElementById("status");
+
+      function currentLink() {
+        return linkEl.value.trim();
+      }
+
+      function setStatus(message) {
+        status.textContent = message;
+      }
+
+      // encodeURIComponent is required: an unencoded # is the fragment of the *outer* URL
+      // and the key never reaches the mail or chat app.
+      function encodedShareBody(link) {
+        const intro = "A MemoDue note link (draft wording):\n\n";
+        return encodeURIComponent(intro + link);
+      }
+
+      function refreshHrefs() {
+        const link = currentLink();
+        const mail = document.getElementById("mailto");
+        const telegram = document.getElementById("telegram");
+        const whatsapp = document.getElementById("whatsapp");
+        if (!link) {
+          mail.removeAttribute("href");
+          telegram.removeAttribute("href");
+          whatsapp.removeAttribute("href");
+          return;
+        }
+        mail.href = "mailto:?subject=" + encodeURIComponent("MemoDue note link") + "&body=" + encodedShareBody(link);
+        // Official Telegram share URL: both url and text must be URL-encoded.
+        // https://core.telegram.org/widgets/share
+        telegram.href = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("MemoDue note link");
+        // Official WhatsApp click-to-chat, no phone number: user picks a contact.
+        // https://faq.whatsapp.com/5913398998672934
+        whatsapp.href = "https://wa.me/?text=" + encodedShareBody(link);
+      }
+
+      document.getElementById("copy").addEventListener("click", async () => {
+        const link = currentLink();
+        if (!link) { setStatus("Paste your MemoDue link first."); return; }
+        try {
+          // Clipboard API: HTTPS (or localhost) and, in most browsers, a user gesture.
+          // https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText
+          await navigator.clipboard.writeText(link);
+          setStatus("Link copied. Paste it into a private message.");
+        } catch {
+          linkEl.select();
+          setStatus("Copy failed. Select the link and copy it yourself.");
+        }
+      });
+
+      document.getElementById("webshare").addEventListener("click", async () => {
+        const link = currentLink();
+        if (!link) { setStatus("Paste your MemoDue link first."); return; }
+        // Put the full link in both url and text. Some share targets may drop
+        // a URL fragment (GUESS); text keeps #k= if url is stripped.
+        const data = {
+          title: "MemoDue note link",
+          text: "MemoDue note link: " + link,
+          url: link,
+        };
+        if (typeof navigator.share !== "function") {
+          setStatus("Web Share is not available here. Use Copy, or Email / Telegram / WhatsApp.");
+          return;
+        }
+        try {
+          // Requires a secure context and a user gesture (transient activation).
+          // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
+          if (navigator.canShare && !navigator.canShare(data)) {
+            setStatus("This browser cannot share that data. Use Copy instead.");
+            return;
+          }
+          await navigator.share(data);
+          setStatus("Share sheet opened.");
+        } catch (err) {
+          if (err && err.name === "AbortError") setStatus("Share cancelled.");
+          else setStatus("Share failed. Use Copy instead.");
+        }
+      });
+
+      linkEl.addEventListener("input", refreshHrefs);
+      refreshHrefs();
+    </script>
+  </body>
+</html>

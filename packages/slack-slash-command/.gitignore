@@ -1,0 +1,5 @@
+vendor/
+*.link
+.env
+.env.*
+!.env.example

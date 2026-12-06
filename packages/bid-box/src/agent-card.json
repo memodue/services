@@ -1,0 +1,51 @@
+{
+  "protocolVersion": "0.1.0-devnet",
+  "name": "MemoDue™ agent sealed bid box",
+  "description": "Seal a short quote that's designed to open only for the requester, and only at the shared reveal time. Bids stay sealed until then. Devnet (test network) only. Reveal and reads can fail if the Tier 1 gate is down (see https://status.memodue.com/). Use is subject to the Terms (18+): https://devnet.memodue.com/terms.html. Does not hold or move funds. Official MCP is local stdio.",
+  "version": "0.1.0-devnet",
+  "url": null,
+  "documentationUrl": "https://devnet.memodue.com/",
+  "termsOfService": "https://devnet.memodue.com/terms.html",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "open-quote-round",
+      "name": "bidbox_open_quote_round",
+      "description": "Announce a sealed quote round (requester wallet, reveal time, rules). Does not create a note."
+    },
+    {
+      "id": "get-quote-round",
+      "name": "bidbox_get_quote_round",
+      "description": "Fetch a host's public terms of a sealed quote round (read-only, free) and save them locally. Never returns amounts, bids or secrets."
+    },
+    {
+      "id": "submit-bid",
+      "name": "bidbox_submit_bid",
+      "description": "Seal a bid as a MemoDue™ note designed to open at the shared reveal time. The secret link is written to a file and is not returned."
+    },
+    {
+      "id": "deliver-bid",
+      "name": "bidbox_deliver_bid",
+      "description": "Hand your own sealed bid to the host over https, signed by your bidder wallet. Returns delivery.state filed for your bid only. No chain spend. Needs confirm: true."
+    },
+    {
+      "id": "reveal-bids",
+      "name": "bidbox_reveal_bids",
+      "description": "After the reveal time, the requester reads each bid. Plaintext is untrusted. This can fail if the Tier 1 gate is down (see status)."
+    },
+    {
+      "id": "pick-winner",
+      "name": "bidbox_pick_winner",
+      "description": "Score revealed bids. Does not settle or move funds."
+    }
+  ],
+  "security": {
+    "network": "devnet",
+    "keypairs": "environment only (MEMODUE_KEYPAIR, MEMODUE_READER_KEYPAIR)",
+    "links": "secret; never log",
+    "settlement": "none"
+  }
+}

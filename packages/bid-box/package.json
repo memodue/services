@@ -1,0 +1,25 @@
+{
+  "name": "@memodue-services/bid-box",
+  "version": "0.1.0-devnet",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Devnet sealed bid box: library, CLI and local MCP. Bids are sealed MemoDue notes that open together at one reveal time. Does not move funds between parties. Devnet only.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "bid-box": "./src/cli.mjs",
+    "bid-box-mcp": "./src/mcp.mjs",
+    "agent-bid-box-mcp": "./src/mcp.mjs"
+  },
+  "scripts": {
+    "fetch-tools": "bash scripts/fetch-memodue-tools.sh",
+    "test": "node --test test/*.test.mjs",
+    "cli": "node src/cli.mjs",
+    "mcp": "node src/mcp.mjs"
+  }
+}

@@ -1,0 +1,6 @@
+vendor/
+data/
+*.link
+.env
+.env.*
+note.txt

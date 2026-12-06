@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bid box overview — example</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --card: #fffdf8;
+      --ink: #1c1914;
+      --muted: #5c564c;
+      --line: #e4ddd0;
+      --open: #0f7a4a;
+      --open-bg: #e4f6ec;
+      --wait: #9a6400;
+      --wait-bg: #fff3d6;
+      --hist: #3d4a66;
+      --hist-bg: #e8edf6;
+      --reject: #9b2c2c;
+      --banner: #7a1f1f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .phone {
+      width: 400px;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 16px 16px 28px;
+    }
+    .banner {
+      background: var(--banner);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .meta { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 18px 0 8px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px 14px;
+      margin: 0 0 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge.open { background: var(--open-bg); color: var(--open); }
+    .badge.wait { background: var(--wait-bg); color: var(--wait); }
+    .badge.hist { background: var(--hist-bg); color: var(--hist); }
+    .title { font-size: 18px; font-weight: 650; margin: 6px 0 2px; }
+    .id { font-size: 12px; color: var(--muted); word-break: break-all; }
+    .row { margin: 6px 0 0; font-size: 15px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .counts { margin-top: 8px; }
+    .stat {
+      display: inline-block;
+      margin: 0 12px 0 0;
+      font-size: 14px;
+    }
+    .stat b { font-size: 18px; }
+    .timeline {
+      margin-top: 10px;
+      height: 36px;
+      position: relative;
+      border-bottom: 1px solid var(--line);
+    }
+    .timeline .bar {
+      position: absolute;
+      bottom: 0;
+      width: 6px;
+      border-radius: 3px 3px 0 0;
+    }
+    .bar.counted { background: var(--open); }
+    .bar.superseded { background: #c4a35a; }
+    .bar.rejected { background: var(--reject); }
+    .legend { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .legend span { margin-right: 10px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .winner { margin-top: 8px; background: var(--hist-bg); border-radius: 8px; padding: 8px 10px; }
+    .empty { color: var(--muted); font-size: 14px; }
+    footer { margin-top: 16px; font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="phone" id="app">
+    <div class="banner">Example data — not a live sealed quote round</div>
+    <p class="empty">Loading example…</p>
+  </div>
+  <script type="application/json" id="sample">{
+  "ok": true,
+  "schema": "bidbox-overview.v1",
+  "generatedUnix": 1796468400,
+  "generatedAt": "2026-12-05T11:00:00.000Z",
+  "source": "local",
+  "dataDir": "./bidbox-data",
+  "summary": {
+    "quoteRounds": 3,
+    "active": 2,
+    "history": 1,
+    "incomplete": 0
+  },
+  "active": [
+    {
+      "quoteRoundId": "bidbox_exampleopen01",
+      "title": "Host a summariser",
+      "requester": "9BYyy5ysz5tkPKX6qyexYDcC1Nf3kX258q7i6SGfMkmU",
+      "network": "solana-devnet",
+      "status": "open_for_bids",
+      "statusLabel": "Open for bids",
+      "firstBidUnix": 1796450400,
+      "firstBidAt": "2026-12-05T06:00:00.000Z",
+      "bidDeadlineUnix": 1796470920,
+      "bidDeadline": "2026-12-05T11:42:00.000Z",
+      "revealAtUnix": 1796472720,
+      "revealAt": "2026-12-05T12:12:00.000Z",
+      "secondsToDeadline": 2520,
+      "secondsToReveal": 4320,
+      "win": "lowest",
+      "currency": "SOL",
+      "counts": {
+        "receipts": 4,
+        "counted": 3,
+        "superseded": 1,
+        "rejected": 0,
+        "rejectedByReason": {
+          "late": 0,
+          "UNLOCK_MISMATCH": 0,
+          "REQUESTER_BLOCKED": 0,
+          "NOTE_UNFINISHED": 0,
+          "mismatch": 0,
+          "other": 0
+        },
+        "uniqueBidders": 3
+      },
+      "latestBidUnix": 1796467320,
+      "latestBidAt": "2026-12-05T10:42:00.000Z",
+      "bidActivity": [
+        {
+          "unix": 1796465400,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796466000,
+          "kind": "superseded"
+        },
+        {
+          "unix": 1796466600,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796467320,
+          "kind": "counted"
+        }
+      ],
+      "source": "local",
+      "outcome": null
+    },
+    {
+      "quoteRoundId": "bidbox_examplewait01",
+      "title": "Short research brief",
+      "requester": "9BYyy5ysz5tkPKX6qyexYDcC1Nf3kX258q7i6SGfMkmU",
+      "network": "solana-devnet",
+      "status": "bids_closed",
+      "statusLabel": "Bids closed, awaiting reveal",
+      "firstBidUnix": 1796446800,
+      "firstBidAt": "2026-12-05T05:00:00.000Z",
+      "bidDeadlineUnix": 1796467500,
+      "bidDeadline": "2026-12-05T10:45:00.000Z",
+      "revealAtUnix": 1796469900,
+      "revealAt": "2026-12-05T11:25:00.000Z",
+      "secondsToDeadline": null,
+      "secondsToReveal": 1500,
+      "win": "lowest",
+      "currency": "SOL",
+      "counts": {
+        "receipts": 6,
+        "counted": 5,
+        "superseded": 0,
+        "rejected": 1,
+        "rejectedByReason": {
+          "late": 1,
+          "UNLOCK_MISMATCH": 0,
+          "REQUESTER_BLOCKED": 0,
+          "NOTE_UNFINISHED": 0,
+          "mismatch": 0,
+          "other": 0
+        },
+        "uniqueBidders": 5
+      },
+      "latestBidUnix": 1796467800,
+      "latestBidAt": "2026-12-05T10:50:00.000Z",
+      "bidActivity": [
+        {
+          "unix": 1796450400,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796454000,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796457600,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796461200,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796466000,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796467800,
+          "kind": "rejected"
+        }
+      ],
+      "source": "local",
+      "outcome": null
+    }
+  ],
+  "history": [
+    {
+      "quoteRoundId": "bidbox_examplehist01",
+      "title": "Last week's RFQ",
+      "requester": "9BYyy5ysz5tkPKX6qyexYDcC1Nf3kX258q7i6SGfMkmU",
+      "network": "solana-devnet",
+      "status": "opened_tallied",
+      "statusLabel": "Opened and tallied",
+      "firstBidUnix": 1796209200,
+      "firstBidAt": "2026-12-02T11:00:00.000Z",
+      "bidDeadlineUnix": 1796295600,
+      "bidDeadline": "2026-12-03T11:00:00.000Z",
+      "revealAtUnix": 1796382000,
+      "revealAt": "2026-12-04T11:00:00.000Z",
+      "secondsToDeadline": null,
+      "secondsToReveal": null,
+      "win": "lowest",
+      "currency": "SOL",
+      "counts": {
+        "receipts": 6,
+        "counted": 5,
+        "superseded": 1,
+        "rejected": 0,
+        "rejectedByReason": {
+          "late": 0,
+          "UNLOCK_MISMATCH": 0,
+          "REQUESTER_BLOCKED": 0,
+          "NOTE_UNFINISHED": 0,
+          "mismatch": 0,
+          "other": 0
+        },
+        "uniqueBidders": 5
+      },
+      "latestBidUnix": 1796292000,
+      "latestBidAt": "2026-12-03T10:00:00.000Z",
+      "bidActivity": [],
+      "source": "local",
+      "outcome": {
+        "tallied": true,
+        "openedUnix": 1796382120,
+        "openedAt": "2026-12-04T11:02:00.000Z",
+        "win": "lowest",
+        "tie": false,
+        "winner": {
+          "account": "HistWin111111111111111111111111",
+          "bidder": "G42B11M2rMDFpUT2iAfCnJcMDXiXaMMpPHdWe3DvqxhM",
+          "price": 7,
+          "currency": "SOL"
+        },
+        "countedOpened": 5,
+        "excluded": 1
+      }
+    }
+  ],
+  "incomplete": []
+}
+</script>
+  <script>
+    const data = JSON.parse(document.getElementById("sample").textContent);
+    const NOW = data.generatedUnix;
+    const TZ = "Australia/Sydney";
+
+    function sydney(unix) {
+      if (unix == null) return "";
+      return new Intl.DateTimeFormat("en-AU", {
+        timeZone: TZ, day: "numeric", month: "short", year: "numeric",
+        hour: "numeric", minute: "2-digit", hour12: true, timeZoneName: "short"
+      }).format(new Date(unix * 1000));
+    }
+    function rel(secs, past) {
+      const s = Math.abs(Math.floor(secs || 0));
+      let t;
+      if (s < 60) t = s + "s";
+      else if (s < 3600) t = Math.round(s / 60) + " min";
+      else if (s < 86400) {
+        const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+        t = m ? h + " h " + m + " min" : h + " h";
+      } else {
+        const d = Math.floor(s / 86400), h = Math.round((s % 86400) / 3600);
+        t = h ? d + " d " + h + " h" : d + " d";
+      }
+      return past ? t + " ago" : "in " + t;
+    }
+    function shortW(w) {
+      if (!w || w.length < 10) return w || "";
+      return w.slice(0, 4) + "…" + w.slice(-4);
+    }
+    function badgeClass(status) {
+      if (status === "open_for_bids" || status === "revealable") return "open";
+      if (status === "opened_tallied") return "hist";
+      return "wait";
+    }
+    function timeline(activity, first, last) {
+      if (!activity || !activity.length) return "";
+      const start = first ?? Math.min(...activity.map(a => a.unix));
+      const end = last ?? Math.max(...activity.map(a => a.unix), start + 1);
+      const span = Math.max(end - start, 1);
+      const bars = activity.map(a => {
+        if (a.unix == null) return "";
+        const x = ((a.unix - start) / span) * 100;
+        const h = a.kind === "counted" ? 28 : a.kind === "superseded" ? 18 : 14;
+        return `<i class="bar ${a.kind}" style="left:calc(${x.toFixed(1)}% - 3px);height:${h}px"></i>`;
+      }).join("");
+      return `<div class="timeline" aria-hidden="true">${bars}</div>
+        <div class="legend"><span><i class="dot" style="background:#0f7a4a"></i>counted</span><span><i class="dot" style="background:#c4a35a"></i>superseded</span><span><i class="dot" style="background:#9b2c2c"></i>rejected</span></div>`;
+    }
+    function card(a, history) {
+      const c = a.counts || {};
+      const whenDeadline = a.secondsToDeadline != null
+        ? `Deadline ${rel(a.secondsToDeadline)} (${sydney(a.bidDeadlineUnix)})`
+        : a.bidDeadlineUnix ? `Deadline passed (${sydney(a.bidDeadlineUnix)})` : "";
+      const whenReveal = a.secondsToReveal != null
+        ? `Reveal ${rel(a.secondsToReveal)} (${sydney(a.revealAtUnix)})`
+        : a.revealAtUnix ? `Reveal was ${sydney(a.revealAtUnix)}` : "";
+      const latest = a.latestBidUnix != null
+        ? (a.latestBidUnix <= NOW ? rel(NOW - a.latestBidUnix, true) : sydney(a.latestBidUnix))
+        : "none";
+      const reject = c.rejected ? Object.entries(c.rejectedByReason || {}).filter(([,n]) => n > 0).map(([k,n]) => k + " " + n).join(", ") : "";
+      let outcome = "";
+      if (history && a.outcome && a.outcome.winner) {
+        const w = a.outcome.winner;
+        outcome = `<div class="winner">Winner (${a.outcome.win}): ${shortW(w.bidder)} at ${w.price}${w.currency ? " " + w.currency : ""}${a.outcome.tie ? " (tie)" : ""}</div>`;
+      }
+      const opened = history && a.outcome && a.outcome.openedUnix
+        ? `<div class="row muted">Opened ${sydney(a.outcome.openedUnix)}</div>` : "";
+      const tEnd = history ? (a.outcome && a.outcome.openedUnix) || a.revealAtUnix : a.bidDeadlineUnix;
+      return `<article class="card">
+        <span class="badge ${badgeClass(a.status)}">${a.statusLabel}</span>
+        <div class="title">${a.title || a.quoteRoundId}</div>
+        <div class="id">${a.quoteRoundId}</div>
+        ${opened}
+        ${!history && whenDeadline ? `<div class="row">${whenDeadline}</div>` : ""}
+        ${!history && whenReveal ? `<div class="row">${whenReveal}</div>` : ""}
+        <div class="counts">
+          <span class="stat"><b>${c.counted ?? 0}</b> counted</span>
+          <span class="stat"><b>${c.receipts ?? 0}</b> filed</span>
+          <span class="stat"><b>${c.uniqueBidders ?? 0}</b> wallets</span>
+        </div>
+        <div class="row muted">${c.superseded ? c.superseded + " superseded · " : ""}${c.rejected ? c.rejected + " rejected" + (reject ? " (" + reject + ")" : "") + " · " : ""}Latest bid ${latest}</div>
+        ${history ? outcome : timeline(a.bidActivity, a.firstBidUnix, tEnd)}
+      </article>`;
+    }
+
+    const src = data.source === "chain" ? "chain-verified" : "local receipts";
+    const app = document.getElementById("app");
+    app.innerHTML = `
+      <div class="banner">Example data — not a live sealed quote round</div>
+      <h1>Bid box overview</h1>
+      <p class="meta">${sydney(data.generatedUnix)} · ${src}<br>
+      ${data.summary.active} active · ${data.summary.history} past · devnet only</p>
+      <h2>Active</h2>
+      ${(data.active || []).map(a => card(a, false)).join("") || '<p class="empty">None.</p>'}
+      <h2>History</h2>
+      ${(data.history || []).map(a => card(a, true)).join("") || '<p class="empty">None.</p>'}
+      <footer>Schema ${data.schema}. Amounts are shown only after a tally. This mock is not a hosted app and does not spend or read note links.</footer>
+    `;
+  </script>
+</body>
+</html>

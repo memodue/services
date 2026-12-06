@@ -1,0 +1,157 @@
+name: CI
+
+# Runs on every pull request and on pushes to main and live. Read-only: no
+# secrets, no deploys. The "CI passed" job is the single check to require on
+# main (see docs/live-branch.md).
+on:
+  pull_request:
+  push:
+    branches: [main, live]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Matches NODE_VERSION in render.yaml.
+  NODE_VERSION: "22"
+
+jobs:
+  test:
+    name: Test ${{ matrix.dir }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - packages/bid-box
+          - packages/key-release
+          - packages/server
+          - packages/slack-dm-sender
+          - packages/slack-slash-command
+          - skills/memodue-slack-dm
+    steps:
+      - uses: actions/checkout@v7
+      # No package has dependencies or a lockfile, so there is nothing to
+      # install and no npm cache to key on. The tests are offline and do not
+      # need vendor/ (the official tools from `npm run fetch-tools`).
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Run tests
+        working-directory: ${{ matrix.dir }}
+        run: npm test
+
+  lint:
+    name: Syntax and config checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Smoke helper tests
+        run: node --test scripts/*.test.mjs
+      - name: node --check every .mjs file
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' f; do
+            node --check "$f"
+            count=$((count + 1))
+          done < <(find packages skills scripts -name '*.mjs' -not -path '*/node_modules/*' -not -path '*/vendor/*' -print0)
+          echo "checked $count files"
+      - name: bash -n every shell script
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' f; do
+            bash -n "$f"
+            echo "ok $f"
+          done < <(find packages skills scripts -name '*.sh' -not -path '*/node_modules/*' -not -path '*/vendor/*' -print0)
+      - name: JSON files parse
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' f; do
+            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f"
+            echo "ok $f"
+          done < <(git ls-files -z '*.json')
+
+  render-blueprint:
+    name: Render blueprint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install validators
+        run: python -m pip install --disable-pip-version-check check-jsonschema==0.40.0 pyyaml==6.0.4
+      - name: Validate render.yaml against Render's published schema
+        run: |
+          for attempt in 1 2 3; do
+            check-jsonschema --schemafile https://render.com/schema/render.yaml.json render.yaml && exit 0
+            code=$?
+            # Exit 1 is a real validation failure. Anything else is a fetch problem, so retry.
+            [ "$code" -eq 1 ] && exit 1
+            sleep $((attempt * 5))
+          done
+          exit 1
+      - name: Guard deploy-critical settings
+        run: python scripts/check-render-yaml.py
+
+  boot-smoke:
+    name: Boot smoke (Slack off, no secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Start packages/server and check it
+        run: bash scripts/boot-smoke.sh
+
+  # Informational, not part of the gate. Runs the real Render build step, which
+  # downloads the official tools from devnet.memodue.com and checks their
+  # sha256, then re-runs the tests that load the SDK with vendor/ present.
+  # It depends on an outside host, so a failure here is a warning to look at,
+  # not a reason to block a merge.
+  render-build:
+    name: Render build step (informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Run packages/server/scripts/render-build.sh
+        run: bash packages/server/scripts/render-build.sh
+      - name: Re-run tests with vendor/ present
+        run: |
+          for d in packages/bid-box packages/slack-slash-command packages/slack-dm-sender packages/server; do
+            (cd "$d" && npm test)
+          done
+
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [test, lint, render-blueprint, boot-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every gating job to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = "success" ] || { echo "a gating job did not succeed"; exit 1; }
+          done

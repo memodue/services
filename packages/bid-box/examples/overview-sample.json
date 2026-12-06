@@ -1,0 +1,189 @@
+{
+  "ok": true,
+  "schema": "bidbox-overview.v1",
+  "generatedUnix": 1796468400,
+  "generatedAt": "2026-12-05T11:00:00.000Z",
+  "source": "local",
+  "dataDir": "./bidbox-data",
+  "summary": {
+    "quoteRounds": 3,
+    "active": 2,
+    "history": 1,
+    "incomplete": 0
+  },
+  "active": [
+    {
+      "quoteRoundId": "bidbox_exampleopen01",
+      "title": "Host a summariser",
+      "requester": "9BYyy5ysz5tkPKX6qyexYDcC1Nf3kX258q7i6SGfMkmU",
+      "network": "solana-devnet",
+      "status": "open_for_bids",
+      "statusLabel": "Open for bids",
+      "firstBidUnix": 1796450400,
+      "firstBidAt": "2026-12-05T06:00:00.000Z",
+      "bidDeadlineUnix": 1796470920,
+      "bidDeadline": "2026-12-05T11:42:00.000Z",
+      "revealAtUnix": 1796472720,
+      "revealAt": "2026-12-05T12:12:00.000Z",
+      "secondsToDeadline": 2520,
+      "secondsToReveal": 4320,
+      "win": "lowest",
+      "currency": "SOL",
+      "counts": {
+        "receipts": 4,
+        "counted": 3,
+        "superseded": 1,
+        "rejected": 0,
+        "rejectedByReason": {
+          "late": 0,
+          "UNLOCK_MISMATCH": 0,
+          "REQUESTER_BLOCKED": 0,
+          "NOTE_UNFINISHED": 0,
+          "mismatch": 0,
+          "other": 0
+        },
+        "uniqueBidders": 3
+      },
+      "latestBidUnix": 1796467320,
+      "latestBidAt": "2026-12-05T10:42:00.000Z",
+      "bidActivity": [
+        {
+          "unix": 1796465400,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796466000,
+          "kind": "superseded"
+        },
+        {
+          "unix": 1796466600,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796467320,
+          "kind": "counted"
+        }
+      ],
+      "source": "local",
+      "outcome": null
+    },
+    {
+      "quoteRoundId": "bidbox_examplewait01",
+      "title": "Short research brief",
+      "requester": "9BYyy5ysz5tkPKX6qyexYDcC1Nf3kX258q7i6SGfMkmU",
+      "network": "solana-devnet",
+      "status": "bids_closed",
+      "statusLabel": "Bids closed, awaiting reveal",
+      "firstBidUnix": 1796446800,
+      "firstBidAt": "2026-12-05T05:00:00.000Z",
+      "bidDeadlineUnix": 1796467500,
+      "bidDeadline": "2026-12-05T10:45:00.000Z",
+      "revealAtUnix": 1796469900,
+      "revealAt": "2026-12-05T11:25:00.000Z",
+      "secondsToDeadline": null,
+      "secondsToReveal": 1500,
+      "win": "lowest",
+      "currency": "SOL",
+      "counts": {
+        "receipts": 6,
+        "counted": 5,
+        "superseded": 0,
+        "rejected": 1,
+        "rejectedByReason": {
+          "late": 1,
+          "UNLOCK_MISMATCH": 0,
+          "REQUESTER_BLOCKED": 0,
+          "NOTE_UNFINISHED": 0,
+          "mismatch": 0,
+          "other": 0
+        },
+        "uniqueBidders": 5
+      },
+      "latestBidUnix": 1796467800,
+      "latestBidAt": "2026-12-05T10:50:00.000Z",
+      "bidActivity": [
+        {
+          "unix": 1796450400,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796454000,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796457600,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796461200,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796466000,
+          "kind": "counted"
+        },
+        {
+          "unix": 1796467800,
+          "kind": "rejected"
+        }
+      ],
+      "source": "local",
+      "outcome": null
+    }
+  ],
+  "history": [
+    {
+      "quoteRoundId": "bidbox_examplehist01",
+      "title": "Last week's RFQ",
+      "requester": "9BYyy5ysz5tkPKX6qyexYDcC1Nf3kX258q7i6SGfMkmU",
+      "network": "solana-devnet",
+      "status": "opened_tallied",
+      "statusLabel": "Opened and tallied",
+      "firstBidUnix": 1796209200,
+      "firstBidAt": "2026-12-02T11:00:00.000Z",
+      "bidDeadlineUnix": 1796295600,
+      "bidDeadline": "2026-12-03T11:00:00.000Z",
+      "revealAtUnix": 1796382000,
+      "revealAt": "2026-12-04T11:00:00.000Z",
+      "secondsToDeadline": null,
+      "secondsToReveal": null,
+      "win": "lowest",
+      "currency": "SOL",
+      "counts": {
+        "receipts": 6,
+        "counted": 5,
+        "superseded": 1,
+        "rejected": 0,
+        "rejectedByReason": {
+          "late": 0,
+          "UNLOCK_MISMATCH": 0,
+          "REQUESTER_BLOCKED": 0,
+          "NOTE_UNFINISHED": 0,
+          "mismatch": 0,
+          "other": 0
+        },
+        "uniqueBidders": 5
+      },
+      "latestBidUnix": 1796292000,
+      "latestBidAt": "2026-12-03T10:00:00.000Z",
+      "bidActivity": [],
+      "source": "local",
+      "outcome": {
+        "tallied": true,
+        "openedUnix": 1796382120,
+        "openedAt": "2026-12-04T11:02:00.000Z",
+        "win": "lowest",
+        "tie": false,
+        "winner": {
+          "account": "HistWin111111111111111111111111",
+          "bidder": "G42B11M2rMDFpUT2iAfCnJcMDXiXaMMpPHdWe3DvqxhM",
+          "price": 7,
+          "currency": "SOL"
+        },
+        "countedOpened": 5,
+        "excluded": 1
+      }
+    }
+  ],
+  "incomplete": []
+}

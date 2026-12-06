@@ -1,0 +1,26 @@
+{
+  "name": "@memodue-services/key-release",
+  "version": "0.1.0-devnet",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Devnet service: seal a secret so that a note is designed to open only for one named wallet after a handoff time (MemoDue reader-bound note). Library, CLI and local MCP. Not mainnet.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./src/release.mjs"
+  },
+  "bin": {
+    "memodue-key-release": "./src/cli.mjs",
+    "memodue-key-release-mcp": "./src/mcp.mjs"
+  },
+  "scripts": {
+    "fetch-tools": "bash scripts/fetch-memodue-tools.sh",
+    "test": "node --test test/*.test.mjs",
+    "cli": "node src/cli.mjs",
+    "mcp": "node src/mcp.mjs",
+    "e2e": "node scripts/e2e-devnet.mjs",
+    "e2e-dm": "node scripts/e2e-devnet-dm.mjs"
+  }
+}
