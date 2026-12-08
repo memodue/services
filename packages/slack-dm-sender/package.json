@@ -1,0 +1,25 @@
+{
+  "name": "@memodue-services/slack-dm-sender",
+  "version": "0.1.0-devnet",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Devnet MCP tool: seal a MemoDue note and send its link by Slack DM. Not mainnet.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./src/sender.mjs"
+  },
+  "bin": {
+    "memodue-slack-dm-sender": "./src/mcp.mjs",
+    "memodue-slack-dm": "./src/cli.mjs"
+  },
+  "scripts": {
+    "fetch-tools": "bash scripts/fetch-memodue-tools.sh",
+    "test": "node --test test/*.test.mjs",
+    "mcp": "node src/mcp.mjs",
+    "cli": "node src/cli.mjs",
+    "e2e": "node scripts/e2e-devnet-dm.mjs"
+  }
+}

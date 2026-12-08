@@ -1,0 +1,49 @@
+# Secrets — never commit credentials, keypairs, seed phrases, or note links
+.env
+.env.*
+!.env.example
+
+# Solana keypairs and other JSON secret-key files
+keypairs/
+*.json
+!package.json
+!**/package.json
+!package-lock.json
+!**/package-lock.json
+!tsconfig*.json
+!**/tsconfig*.json
+!/.github/**/*.json
+!**/agent-card.json
+!**/agent.json
+!**/.well-known/**/*.json
+!**/examples/**/*.json
+
+# Common key / cert filenames
+id.json
+*.pem
+*.key
+
+# Local note and link files from the MemoDue CLI or bid box
+**/link.txt
+**/note.txt
+**/*-link.txt
+**/*-note.txt
+**/*.link
+
+# Fetched official tools (not committed)
+packages/slack-dm-sender/vendor/
+packages/slack-slash-command/vendor/
+
+# Fetched official tools for the Slack DM skill (not committed)
+skills/memodue-slack-dm/vendor/
+
+# Fetched official tools for key-release (not committed)
+packages/key-release/vendor/
+
+packages/bid-box/vendor/
+packages/bid-box/data/
+
+# Local or mounted data for the combined server (bid-box receipts, Slack DM links)
+packages/server/bidbox-data/
+packages/server/slack-dm-links/
+packages/server/data/
